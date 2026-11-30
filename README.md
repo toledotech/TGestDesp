@@ -14,20 +14,22 @@ Sistema web completo para gestão empresarial de despachantes.
 
 ## Tecnologias
 
-- React 18 + TypeScript
-- Vite
+- React 19 + TypeScript
+- TanStack Start (SSR) e TanStack Router
 - Supabase (banco de dados + autenticação)
-- TailwindCSS + shadcn/ui
-- React Router
+- Tailwind CSS 4 + shadcn/ui
 
 ## Como rodar localmente
 
 ```sh
 npm install
+cp .env.example .env   # preencha as variáveis VITE_SUPABASE_*
 npm run dev
 ```
 
+Verificações: `npm run typecheck`, `npm run lint`, `npm run build` e `npm test`.
+
 ## Acesso
 
-**Produção:** https://<seu-subdominio>.vercel.app
+**Produção:** https://tgestdesp.vercel.app
 
