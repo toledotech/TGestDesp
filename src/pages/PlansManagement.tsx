@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
+import { getErrorMessage } from '@/lib/errors'
 
 interface Plan {
   id: string
@@ -218,11 +219,11 @@ const PlansManagement = () => {
       })
       setEternalEmail('')
       fetchEternalSubscribers()
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error assigning eternal plan:', error)
       toast({
         title: 'Erro',
-        description: error?.message || 'Erro ao atribuir plano ETERNAL.',
+        description: getErrorMessage(error, 'Erro ao atribuir plano ETERNAL.'),
         variant: 'destructive',
       })
     } finally {
@@ -238,11 +239,11 @@ const PlansManagement = () => {
 
       toast({ title: 'Plano revogado', description: `Plano ETERNAL removido de ${email}.` })
       fetchEternalSubscribers()
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error revoking eternal plan:', error)
       toast({
         title: 'Erro',
-        description: error?.message || 'Erro ao revogar plano ETERNAL.',
+        description: getErrorMessage(error, 'Erro ao revogar plano ETERNAL.'),
         variant: 'destructive',
       })
     } finally {

@@ -90,7 +90,7 @@ export const usePlanLimits = () => {
     try {
       // 1. Buscar plano da empresa do usuário
       const { data: planoData } = await supabase
-        .rpc('get_my_plano' as any)
+        .rpc('get_my_plano')
 
       const tier: string = (planoData as string) ?? 'Freemium'
       const isFreemium = tier === 'Freemium'

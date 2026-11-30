@@ -109,7 +109,7 @@ export const usePrazos = () => {
       })
 
       setProcessos(processosComPrazo)
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -148,7 +148,7 @@ export const usePrazos = () => {
       
       await fetchProcessos()
       return { error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",

@@ -68,7 +68,7 @@ export const useVeiculos = () => {
       })) || []
 
       setVeiculos(veiculosComCliente)
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -110,7 +110,7 @@ export const useVeiculos = () => {
       
       await fetchVeiculos()
       return { data, error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -156,7 +156,7 @@ export const useVeiculos = () => {
       
       await fetchVeiculos()
       return { data, error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -220,7 +220,7 @@ export const useVeiculos = () => {
       
       await fetchVeiculos()
       return { error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
