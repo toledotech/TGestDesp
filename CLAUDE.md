@@ -5,7 +5,7 @@ Regras gerais (segurança do Supabase, fluxo de trabalho, o que nunca fazer) est
 ## Projeto
 
 - **O que é:** sistema web para despachantes: processos, clientes, veículos, prazos, agenda, financeiro, relatórios, lojas parceiras, notificações, usuários com perfis e planos de assinatura.
-- **Estágio:** produção, com cliente real (empresa ETERNAL). Dados reais: trate migrations e policies com cuidado.
+- **Estágio:** no ar em produção, mas **sem clientes ativos ainda** (a empresa ETERNAL é do próprio dono). Mesmo assim, trate o banco como produção: migrations só versionadas e policies revisadas.
 - **Produção:** https://tgestdesp.vercel.app (Vercel, projeto `tgestdesp`). **Supabase:** projeto `gestdesp`, ref `lmjewdntkwfviawpgxud` (sa-east-1), em uma organização separada de `tgestevent`/`tgestloja`.
 
 ## Stack (diferenças do template)
@@ -33,6 +33,8 @@ Antes de dizer que terminou: `typecheck`, `lint`, `build` e `test`.
 - Toda tabela de dados tem `empresa_id`. As policies usam `get_current_empresa_id()`. O `empresa_id` (e o `numero_protocolo` de `processos`) é preenchido por **trigger** no INSERT; por isso o tipo gerado o exige e o código usa `semEmpresaId` (`src/lib/supabase-helpers.ts`). Não espalhe `as any` nos inserts.
 - Papéis (`user_role`): `super_admin`, `admin`, `gerente`, `funcionario`, `usuario`. Menu e telas por papel em `AppSidebar.tsx` e `usePermissions`.
 - `user_profiles`: o usuário só altera o próprio `display_name`. `role`, `empresa_id` e `permissions` mudam apenas por RPC `SECURITY DEFINER` (`admin_*`, `supermaster_*`), que validam o papel do chamador.
+- **Não referencie `user_profiles` dentro de uma policy de `user_profiles`** (nem com `(select auth.uid())` aninhado): dá "infinite recursion detected in policy". Use uma função `SECURITY DEFINER` (`get_user_role`, `get_current_empresa_id`, `get_my_permissions`).
+- `get_user_role(uuid)` só devolve o papel de outro usuário para `super_admin`; para os demais retorna `NULL`.
 - `subscribers` não aceita escrita pelo client. Plano muda por RPC (`assign_eternal_plan`/`revoke_eternal_plan`) ou Edge Function com `service_role`.
 - Função `SECURITY DEFINER` nova: `REVOKE EXECUTE ... FROM PUBLIC, anon`, `GRANT` só a `authenticated`, e validar o papel dentro dela. Os padrões do schema `public` já revogam de `anon`.
 
