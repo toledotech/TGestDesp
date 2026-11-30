@@ -167,7 +167,7 @@ export const RelatoriosHeader = ({
           <Label>Status</Label>
           <Select 
             value={filtros.status_filtro} 
-            onValueChange={(value: any) => onUpdateFiltros({ status_filtro: value })}
+            onValueChange={(value) => onUpdateFiltros({ status_filtro: value as typeof filtros.status_filtro })}
           >
             <SelectTrigger>
               <SelectValue />

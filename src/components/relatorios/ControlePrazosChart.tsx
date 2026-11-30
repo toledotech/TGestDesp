@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { AlertTriangle, Clock, Calendar } from "lucide-react"
+import type { PropsTooltip } from '@/components/relatorios/chart-types'
 
 interface ControlePrazo {
   categoria: string
@@ -32,14 +33,14 @@ export const ControlePrazosChart = ({ data }: ControlePrazosChartProps) => {
     return new Date(dateString).toLocaleDateString('pt-BR')
   }
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: PropsTooltip<ControlePrazo>) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload
       return (
         <div className="bg-white p-3 border rounded-lg shadow-lg">
           <p className="font-medium">{label}</p>
           <p className="text-blue-600">Quantidade: {data.quantidade} processos</p>
-          {data.processos.slice(0, 3).map((processo: any, index: number) => (
+          {data.processos.slice(0, 3).map((processo, index) => (
             <p key={index} className="text-sm text-muted-foreground">
               • {processo.numero_protocolo} - {processo.cliente_nome}
             </p>

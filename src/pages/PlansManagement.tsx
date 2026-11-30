@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { getErrorMessage } from '@/lib/errors'
+import type { Json } from '@/integrations/supabase/types'
 
 interface Plan {
   id: string
@@ -23,10 +24,14 @@ interface Plan {
   price_cents: number
   currency: string | null
   interval_type: string | null
-  features: any
+  features: Json | null
   is_active: boolean | null
   is_public: boolean
 }
+
+// features é jsonb; na tela sempre é uma lista de textos
+const featuresDoPlano = (plan: Plan): string[] =>
+  Array.isArray(plan.features) ? plan.features.map(String) : []
 
 interface EternalSubscriber {
   email: string
@@ -61,7 +66,7 @@ const PlansManagement = () => {
 
   // ─── Planos ────────────────────────────────────────────────────────────────
 
-  const fetchPlans = async () => {
+  const fetchPlans = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('subscription_plans')
@@ -78,7 +83,7 @@ const PlansManagement = () => {
       console.error('Error fetching plans:', error)
       toast({ title: 'Erro', description: 'Erro ao carregar planos', variant: 'destructive' })
     }
-  }
+  }, [toast])
 
   const savePlan = async () => {
     if (!user) return
@@ -155,7 +160,7 @@ const PlansManagement = () => {
       price_cents: plan.price_cents,
       currency: plan.currency ?? 'BRL',
       interval_type: plan.interval_type ?? 'month',
-      features: plan.features.length > 0 ? plan.features : [''],
+      features: featuresDoPlano(plan).length > 0 ? featuresDoPlano(plan) : [''],
       is_active: plan.is_active ?? true,
       is_public: plan.is_public,
     })
@@ -259,7 +264,7 @@ const PlansManagement = () => {
   useEffect(() => {
     fetchPlans()
     fetchEternalSubscribers()
-  }, [])
+  }, [fetchPlans])
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
@@ -459,7 +464,7 @@ const PlansManagement = () => {
               <CardContent>
                 <div className="flex items-center justify-between">
                   <div className="flex flex-wrap gap-1">
-                    {plan.features.map((feature: string, index: number) => (
+                    {featuresDoPlano(plan).map((feature, index) => (
                       <Badge key={index} variant="outline" className="text-xs">
                         {feature}
                       </Badge>
@@ -521,7 +526,7 @@ const PlansManagement = () => {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-1">
-                {eternalPlan.features.map((feature: string, index: number) => (
+                {featuresDoPlano(eternalPlan).map((feature, index) => (
                   <Badge key={index} variant="outline" className="text-xs border-amber-300 text-amber-700">
                     {feature}
                   </Badge>

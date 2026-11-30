@@ -3,6 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Button } from "@/components/ui/button"
 import { BarChart3, PieChart as PieChartIcon } from "lucide-react"
 import { useState } from "react"
+import type { PropsLabelPizza, PropsTooltip } from '@/components/relatorios/chart-types'
 
 interface ProcessoServico {
   servico: string
@@ -35,7 +36,7 @@ export const ProcessosServicoChart = ({ data }: ProcessosServicoChartProps) => {
     }).format(value)
   }
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: PropsTooltip<ProcessoServico>) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload
       return (
@@ -51,7 +52,7 @@ export const ProcessosServicoChart = ({ data }: ProcessosServicoChartProps) => {
     return null
   }
 
-  const CustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
+  const CustomLabel = ({ cx = 0, cy = 0, midAngle = 0, innerRadius = 0, outerRadius = 0, percent = 0 }: PropsLabelPizza) => {
     if (percent < 0.05) return null // Don't show labels for slices smaller than 5%
     
     const RADIAN = Math.PI / 180

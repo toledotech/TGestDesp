@@ -5,6 +5,7 @@ import { TransacaoModal } from "@/components/financeiro/TransacaoModal"
 import { useFinanceiro, TransacaoFinanceira } from "@/hooks/useFinanceiro"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Loader2 } from "lucide-react"
+import type { TransacaoFormData } from '@/hooks/useFinanceiro'
 
 const Financeiro = () => {
   const {
@@ -53,7 +54,7 @@ const Financeiro = () => {
     }
   }
 
-  const handleSalvarTransacao = async (dados: any) => {
+  const handleSalvarTransacao = async (dados: TransacaoFormData) => {
     if (modalMode === 'create') {
       return await criarTransacao(dados)
     } else if (transacaoSelecionada) {

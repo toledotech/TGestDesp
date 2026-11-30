@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -299,7 +299,7 @@ export function UsuariosManager() {
   const [banDialog, setBanDialog] = useState<{ open: boolean; usuario: UsuarioSistema | null }>({ open: false, usuario: null })
   const { toast } = useToast()
 
-  const fetchUsuarios = async () => {
+  const fetchUsuarios = useCallback(async () => {
     setLoading(true)
     try {
       const { data, error } = await supabase.rpc('list_all_users')
@@ -310,7 +310,7 @@ export function UsuariosManager() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast])
 
   const handleBanToggle = async () => {
     const u = banDialog.usuario
@@ -337,7 +337,7 @@ export function UsuariosManager() {
     }
   }
 
-  useEffect(() => { fetchUsuarios() }, [])
+  useEffect(() => { fetchUsuarios() }, [fetchUsuarios])
 
   if (loading) {
     return (

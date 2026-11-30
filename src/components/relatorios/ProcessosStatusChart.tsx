@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { PieChart as PieIcon, BarChart3 } from "lucide-react"
+import type { PropsLabelPizza, PropsTooltip } from '@/components/relatorios/chart-types'
 
 interface ProcessoStatus {
   status: string
@@ -34,7 +35,7 @@ export const ProcessosStatusChart = ({ data }: ProcessosStatusChartProps) => {
     }).format(value)
   }
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  const CustomTooltip = ({ active, payload }: PropsTooltip<ProcessoStatus>) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload
       return (
@@ -52,7 +53,7 @@ export const ProcessosStatusChart = ({ data }: ProcessosStatusChartProps) => {
     return null
   }
 
-  const CustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
+  const CustomLabel = ({ cx = 0, cy = 0, midAngle = 0, innerRadius = 0, outerRadius = 0, percent = 0 }: PropsLabelPizza) => {
     if (percent < 0.05) return null // Não mostrar labels para fatias muito pequenas
     
     const RADIAN = Math.PI / 180
