@@ -3,7 +3,8 @@ import { cn } from "./utils";
 
 describe("cn", () => {
   it("mantém classes e ignora valores falsy", () => {
-    expect(cn("a", false && "b", "c")).toBe("a c");
+    const desativado = false;
+    expect(cn("a", desativado && "b", "c")).toBe("a c");
   });
 
   it("resolve conflito de classes Tailwind (a última vence)", () => {

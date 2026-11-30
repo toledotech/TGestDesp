@@ -25,5 +25,11 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-unused-vars": "off",
     },
+  },
+  {
+    // Os componentes do shadcn exportam as variantes (cva) junto com o componente.
+    // É o padrão do gerador; separar quebraria `shadcn add` ao atualizar.
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: { "react-refresh/only-export-components": "off" },
   }
 );

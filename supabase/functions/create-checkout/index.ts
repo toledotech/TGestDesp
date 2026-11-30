@@ -55,7 +55,7 @@ serve(async (req) => {
               description: plan.description 
             },
             unit_amount: plan.price_cents,
-            recurring: { interval: plan.interval_type as any },
+            recurring: { interval: plan.interval_type as 'day' | 'week' | 'month' | 'year' },
           },
           quantity: 1,
         },

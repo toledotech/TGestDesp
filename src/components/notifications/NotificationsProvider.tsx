@@ -1,7 +1,7 @@
-import { createContext, useContext, ReactNode } from "react"
+import { ReactNode } from "react"
 import { useNotifications } from "@/hooks/useNotifications"
+import { NotificationsContext } from "./notifications-context"
 
-const NotificationsContext = createContext<ReturnType<typeof useNotifications> | undefined>(undefined)
 
 interface NotificationsProviderProps {
   children: ReactNode
@@ -15,12 +15,4 @@ export const NotificationsProvider = ({ children }: NotificationsProviderProps) 
       {children}
     </NotificationsContext.Provider>
   )
-}
-
-export const useNotificationsContext = () => {
-  const context = useContext(NotificationsContext)
-  if (context === undefined) {
-    throw new Error('useNotificationsContext must be used within a NotificationsProvider')
-  }
-  return context
 }

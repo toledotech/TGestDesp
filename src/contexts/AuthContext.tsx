@@ -1,20 +1,8 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { useState, useEffect, ReactNode } from 'react'
 import { User, Session } from '@supabase/supabase-js'
+import { AuthContext } from './auth-context'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
-
-interface AuthContextData {
-  user: User | null
-  session: Session | null
-  loading: boolean
-  signUp: (email: string, password: string, displayName?: string) => Promise<{ data?: unknown; error: unknown }>
-  signIn: (email: string, password: string) => Promise<{ data?: unknown; error: unknown }>
-  signOut: () => Promise<{ error: unknown }>
-  resetPassword: (email: string) => Promise<{ error: unknown }>
-  updatePassword: (newPassword: string) => Promise<{ error: unknown }>
-}
-
-const AuthContext = createContext<AuthContextData | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
@@ -203,12 +191,4 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export const useAuth = (): AuthContextData => {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth deve ser usado dentro de um AuthProvider')
-  }
-  return context
 }
