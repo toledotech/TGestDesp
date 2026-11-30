@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { differenceInDays, format, parseISO, startOfDay, endOfDay, isWithinInterval } from 'date-fns'
@@ -41,7 +41,32 @@ export function useAgenda() {
   // Evita toasts de alerta repetidos a cada refresh automático (30 min)
   const alertasCriticosExibidosRef = useRef(false)
 
-  const fetchAgendaItems = async () => {
+  const emitirNotificacoesCriticas = useCallback((itensCriticos: AgendaItem[]) => {
+    // Emite alertas apenas uma vez por sessão para não poluir o usuário com toasts repetidos
+    if (itensCriticos.length === 0 || alertasCriticosExibidosRef.current) return
+    alertasCriticosExibidosRef.current = true
+
+    const vencidos = itensCriticos.filter(item => item.diasRestantes < 0)
+    const criticos = itensCriticos.filter(item => item.diasRestantes >= 0 && item.diasRestantes <= 3)
+
+    if (vencidos.length > 0) {
+      toast({
+        title: "⚠️ Prazos Vencidos!",
+        description: `${vencidos.length} processo(s) com prazo vencido precisam de atenção urgente`,
+        variant: "destructive"
+      })
+    }
+
+    if (criticos.length > 0) {
+      toast({
+        title: "🔔 Prazos Críticos",
+        description: `${criticos.length} processo(s) vencem nos próximos 3 dias`,
+        variant: "default"
+      })
+    }
+  }, [toast])
+
+  const fetchAgendaItems = useCallback(async () => {
     try {
       setLoading(true)
       
@@ -114,32 +139,7 @@ export function useAgenda() {
     } finally {
       setLoading(false)
     }
-  }
-
-  const emitirNotificacoesCriticas = (itensCriticos: AgendaItem[]) => {
-    // Emite alertas apenas uma vez por sessão para não poluir o usuário com toasts repetidos
-    if (itensCriticos.length === 0 || alertasCriticosExibidosRef.current) return
-    alertasCriticosExibidosRef.current = true
-
-    const vencidos = itensCriticos.filter(item => item.diasRestantes < 0)
-    const criticos = itensCriticos.filter(item => item.diasRestantes >= 0 && item.diasRestantes <= 3)
-
-    if (vencidos.length > 0) {
-      toast({
-        title: "⚠️ Prazos Vencidos!",
-        description: `${vencidos.length} processo(s) com prazo vencido precisam de atenção urgente`,
-        variant: "destructive"
-      })
-    }
-
-    if (criticos.length > 0) {
-      toast({
-        title: "🔔 Prazos Críticos",
-        description: `${criticos.length} processo(s) vencem nos próximos 3 dias`,
-        variant: "default"
-      })
-    }
-  }
+  }, [emitirNotificacoesCriticas, toast])
 
   const getItemsForDate = (date: Date) => {
     return items.filter(item => {
@@ -169,7 +169,7 @@ export function useAgenda() {
     }, 30 * 60 * 1000)
 
     return () => clearInterval(interval)
-  }, [])
+  }, [fetchAgendaItems])
 
   return {
     items: getFilteredItems(),

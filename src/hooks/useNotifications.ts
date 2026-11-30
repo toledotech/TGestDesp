@@ -4,6 +4,7 @@ import { useAuth } from "./useAuth"
 import { useToast } from "./use-toast"
 import { differenceInDays, format, isBefore, addDays } from "date-fns"
 import { ptBR } from "date-fns/locale"
+import type { Tables } from '@/integrations/supabase/types'
 
 export interface Notification {
   id: string
@@ -16,7 +17,7 @@ export interface Notification {
     label: string
     onClick: () => void
   }
-  data?: any
+  data?: Record<string, unknown>
 }
 
 export const useNotifications = () => {
@@ -193,7 +194,7 @@ export const useNotifications = () => {
           filter: `user_id=eq.${user.id}`
         },
         (payload) => {
-          const processo = payload.new as any
+          const processo = payload.new as Tables<'processos'>
           addNotification({
             type: 'success',
             title: '✅ Novo Processo',
@@ -220,7 +221,7 @@ export const useNotifications = () => {
           filter: `user_id=eq.${user.id}`
         },
         (payload) => {
-          const transacao = payload.new as any
+          const transacao = payload.new as Tables<'transacoes_financeiras'>
           if (transacao.valor >= 1000) { // Notificar apenas transações altas
             addNotification({
               type: 'info',

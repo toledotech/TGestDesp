@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
 import { getErrorMessage } from '@/lib/errors'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export interface Loja {
   id: string
@@ -40,7 +42,7 @@ export const useLojas = () => {
   const { toast } = useToast()
   const { user } = useAuth()
 
-  const fetchLojas = async () => {
+  const fetchLojas = useCallback(async () => {
     if (!user) return
     try {
       setLoading(true)
@@ -69,14 +71,14 @@ export const useLojas = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast, user])
 
   const criarLoja = async (dados: LojaFormData) => {
     if (!user) return { error: 'Não autenticado' }
     try {
       const { data, error } = await supabase
         .from('lojas')
-        .insert([{ ...dados, user_id: user.id }] as any)
+        .insert([semEmpresaId<TablesInsert<'lojas'>>({ ...dados, user_id: user.id })])
         .select()
         .single()
 
@@ -136,7 +138,7 @@ export const useLojas = () => {
     l.tipo.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  useEffect(() => { fetchLojas() }, [user])
+  useEffect(() => { fetchLojas() }, [user, fetchLojas])
 
   return {
     lojas: lojasFiltradas,

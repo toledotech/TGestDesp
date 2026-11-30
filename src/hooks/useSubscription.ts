@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from './useAuth'
 import { useToast } from '@/hooks/use-toast'
+import type { Json } from '@/integrations/supabase/types'
 
 export interface SubscriptionPlan {
   id: string
@@ -10,7 +11,7 @@ export interface SubscriptionPlan {
   price_cents: number
   currency: string | null
   interval_type: string | null
-  features: any
+  features: Json | null
   is_active: boolean | null
 }
 
@@ -29,7 +30,7 @@ export const useSubscription = () => {
   // Indica se a integração com Stripe está disponível (Edge Functions deployadas + chave configurada)
   const [stripeDisponivel, setStripeDisponivel] = useState(false)
 
-  const fetchPlans = async () => {
+  const fetchPlans = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('subscription_plans')
@@ -44,13 +45,13 @@ export const useSubscription = () => {
       console.error('Error fetching plans:', error)
       toast({ title: 'Erro', description: 'Erro ao carregar planos', variant: 'destructive' })
     }
-  }
+  }, [toast])
 
   /**
    * Lê o status diretamente da tabela `subscribers` (fallback local sem Stripe).
    * Útil para planos manuais como ETERNAL ou quando a Edge Function não está disponível.
    */
-  const checkLocalSubscription = async () => {
+  const checkLocalSubscription = useCallback(async () => {
     if (!user?.email) return
     try {
       const { data, error } = await supabase
@@ -69,9 +70,9 @@ export const useSubscription = () => {
     } catch {
       // ignora — sem impacto na UX
     }
-  }
+  }, [user?.email])
 
-  const checkSubscription = async () => {
+  const checkSubscription = useCallback(async () => {
     if (!session) return
 
     setLoading(true)
@@ -100,7 +101,7 @@ export const useSubscription = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [checkLocalSubscription, session])
 
   const createCheckout = async (planId: string) => {
     if (!session) {
@@ -167,13 +168,13 @@ export const useSubscription = () => {
 
   useEffect(() => {
     fetchPlans()
-  }, [])
+  }, [fetchPlans])
 
   useEffect(() => {
     if (user) {
       checkSubscription()
     }
-  }, [user, session])
+  }, [user, session, checkSubscription])
 
   return {
     subscriptionStatus,

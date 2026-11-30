@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from './useAuth'
 
@@ -81,7 +81,7 @@ export const usePlanLimits = () => {
   })
   const [loading, setLoading] = useState(true)
 
-  const fetchLimits = async () => {
+  const fetchLimits = useCallback(async () => {
     if (!user) {
       setLoading(false)
       return
@@ -123,11 +123,11 @@ export const usePlanLimits = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [user])
 
   useEffect(() => {
     fetchLimits()
-  }, [user])
+  }, [user, fetchLimits])
 
   return { limits, loading, refetch: fetchLimits }
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
@@ -37,11 +37,11 @@ export const usePrazos = () => {
   const { toast } = useToast()
   const { user } = useAuth()
 
-  const calcularStatusPrazo = (prazo: string): { dias_restantes: number; status_prazo: 'vencido' | 'hoje' | 'proximo' | 'normal' } => {
+  const calcularStatusPrazo = (prazo: string | null): { dias_restantes: number; status_prazo: 'vencido' | 'hoje' | 'proximo' | 'normal' } => {
     const hoje = new Date()
     hoje.setHours(0, 0, 0, 0)
     
-    const dataPrazo = new Date(prazo)
+    const dataPrazo = new Date(prazo ?? 0)
     dataPrazo.setHours(0, 0, 0, 0)
     
     const diffTime = dataPrazo.getTime() - hoje.getTime()
@@ -62,7 +62,7 @@ export const usePrazos = () => {
     return { dias_restantes, status_prazo }
   }
 
-  const fetchProcessos = async () => {
+  const fetchProcessos = useCallback(async () => {
     if (!user) return
 
     try {
@@ -95,7 +95,7 @@ export const usePrazos = () => {
         return
       }
 
-      const processosComPrazo = (data || []).map((processo: any) => {
+      const processosComPrazo = (data || []).map(processo => {
         const { dias_restantes, status_prazo } = calcularStatusPrazo(processo.prazo)
         
         return {
@@ -119,7 +119,7 @@ export const usePrazos = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast, user])
 
   const atualizarPrazo = async (id: string, novoPrazo: string) => {
     if (!user) return { error: 'Usuário não autenticado' }
@@ -196,7 +196,7 @@ export const usePrazos = () => {
 
   useEffect(() => {
     fetchProcessos()
-  }, [user])
+  }, [user, fetchProcessos])
 
   return {
     processos: processosFiltrados,

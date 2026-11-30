@@ -3,6 +3,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from './useAuth'
 import { useToast } from './use-toast'
 import { format } from 'date-fns'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export interface Compromisso {
   id: string
@@ -52,7 +54,7 @@ export const useCompromissos = () => {
     try {
       const { data, error } = await supabase
         .from('compromissos')
-        .insert([{ ...dados, user_id: user.id }] as any)
+        .insert([semEmpresaId<TablesInsert<'compromissos'>>({ ...dados, user_id: user.id })])
         .select('*, cliente:clientes(nome)')
         .single()
 

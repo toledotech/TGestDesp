@@ -40,7 +40,7 @@ export const SubscriptionPlans = () => {
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {plans.map((plan) => {
           const isCurrentPlan = subscriptionStatus.subscription_tier === plan.name
-          const features = Array.isArray(plan.features) ? plan.features : []
+          const features = Array.isArray(plan.features) ? plan.features.map(String) : []
 
           return (
             <Card key={plan.id} className={`relative ${isCurrentPlan ? 'border-primary' : ''}`}>
