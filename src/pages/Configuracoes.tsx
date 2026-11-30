@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import type { z } from 'zod'
+import { empresaSchema } from '@/lib/schemas/empresa'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,23 +35,6 @@ import {
   Shield
 } from 'lucide-react'
 
-const empresaSchema = z.object({
-  nome_empresa: z.string().min(1, 'Nome da empresa é obrigatório'),
-  cnpj: z.string().optional(),
-  razao_social: z.string().optional(),
-  inscricao_estadual: z.string().optional(),
-  inscricao_municipal: z.string().optional(),
-  endereco: z.string().optional(),
-  cidade: z.string().optional(),
-  estado: z.string().optional(),
-  cep: z.string().optional(),
-  telefone: z.string().optional(),
-  celular: z.string().optional(),
-  email: z.string().email('Email inválido').or(z.literal('')).optional(),
-  site: z.string().optional(),
-  cor_tema: z.string().default('#2563eb'),
-})
-
 const Configuracoes = () => {
   const { configuracoes, loading, salvarConfiguracoes, uploadLogo } = useConfiguracoes()
   const { isAdmin, loading: loadingPerms } = usePermissions()
@@ -58,7 +42,7 @@ const Configuracoes = () => {
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
   
-  const form = useForm<z.infer<typeof empresaSchema>>({
+  const form = useForm<z.input<typeof empresaSchema>, unknown, z.output<typeof empresaSchema>>({
     resolver: zodResolver(empresaSchema),
     defaultValues: {
       nome_empresa: '',
