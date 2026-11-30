@@ -14,6 +14,7 @@ import { Users, Shield, Crown, User, UserPlus, Ban, CheckCircle, RefreshCw, Penc
 import { usePermissions } from '@/hooks/usePermissions'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { getErrorMessage } from '@/lib/errors'
 
 interface UsuarioSistema {
   user_id: string
@@ -84,19 +85,19 @@ function NovoUsuarioModal({ open, onOpenChange, onCreated }: NovoUsuarioModalPro
     }
     setLoading(true)
     try {
-      const { error } = await supabase.rpc('admin_create_user' as any, {
+      const { error } = await supabase.rpc('admin_create_user', {
         p_email:        form.email.trim().toLowerCase(),
         p_password:     form.password,
         p_role:         form.role,
-        p_display_name: form.display_name.trim() || null,
+        p_display_name: form.display_name.trim() || undefined,
       })
       if (error) throw error
 
       toast({ title: 'Usuário criado com sucesso!' })
       onOpenChange(false)
       onCreated()
-    } catch (err: any) {
-      toast({ title: 'Erro ao criar usuário', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao criar usuário', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -221,8 +222,8 @@ function EditarUsuarioModal({ open, onOpenChange, usuario, onSaved }: EditarUsua
       toast({ title: 'Usuário atualizado com sucesso!' })
       onOpenChange(false)
       onSaved()
-    } catch (err: any) {
-      toast({ title: 'Erro ao atualizar usuário', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao atualizar usuário', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -304,8 +305,8 @@ export function UsuariosManager() {
       const { data, error } = await supabase.rpc('list_all_users')
       if (error) throw error
       setUsuarios((data as UsuarioSistema[]) || [])
-    } catch (err: any) {
-      toast({ title: 'Erro ao carregar usuários', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao carregar usuários', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -329,8 +330,8 @@ export function UsuariosManager() {
           ? `${u.email} pode acessar o sistema novamente.`
           : `${u.email} não conseguirá mais fazer login.`,
       })
-    } catch (err: any) {
-      toast({ title: 'Erro ao alterar status', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao alterar status', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setAlterando(null)
     }

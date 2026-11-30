@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast'
 import {
   Building2, Users, Plus, Edit2, Power, PowerOff, UserPlus, Search
 } from 'lucide-react'
+import { getErrorMessage } from '@/lib/errors'
 
 const PLANOS = ['Freemium', 'Básico', 'Premium', 'Enterprise', 'ETERNAL']
 
@@ -182,8 +183,8 @@ function UsuariosModal({ open, onClose, empresa, fetchUsers, addUser }: Usuarios
       setUsers(updated)
       setShowAdd(false)
       setEmail(''); setSenha(''); setNome(''); setRole('admin')
-    } catch (err: any) {
-      toast({ title: 'Erro', description: err.message ?? 'Erro ao criar usuário', variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro', description: getErrorMessage(err, 'Erro ao criar usuário'), variant: 'destructive' })
     } finally {
       setSaving(false)
     }
@@ -306,8 +307,8 @@ export default function AdminPanel() {
         await criarEmpresa(params)
         toast({ title: 'Empresa criada!', description: `${params.nome} foi cadastrada com sucesso.` })
       }
-    } catch (err: any) {
-      toast({ title: 'Erro', description: err.message ?? 'Operação falhou', variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro', description: getErrorMessage(err, 'Operação falhou'), variant: 'destructive' })
       throw err
     }
   }
@@ -316,8 +317,8 @@ export default function AdminPanel() {
     try {
       await atualizarEmpresa(empresa.id, { nome: empresa.nome, ativo: !empresa.ativo })
       toast({ title: empresa.ativo ? 'Empresa desativada' : 'Empresa ativada' })
-    } catch (err: any) {
-      toast({ title: 'Erro', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro', description: getErrorMessage(err), variant: 'destructive' })
     }
   }
 

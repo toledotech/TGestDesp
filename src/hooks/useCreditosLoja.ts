@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
+import { getErrorMessage } from '@/lib/errors'
 
 export type TipoCredito = 'credito' | 'debito'
 
@@ -57,8 +58,8 @@ export const useCreditosLoja = (loja_id?: string) => {
 
       if (error) throw error
       setLancamentos((data || []) as CreditoLoja[])
-    } catch (err: any) {
-      toast({ title: 'Erro ao carregar lançamentos', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao carregar lançamentos', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -82,8 +83,8 @@ export const useCreditosLoja = (loja_id?: string) => {
       toast({ title: 'Lançamento registrado com sucesso!' })
       await fetchLancamentos()
       return { data, error: null }
-    } catch (err: any) {
-      toast({ title: 'Erro ao registrar lançamento', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao registrar lançamento', description: getErrorMessage(err), variant: 'destructive' })
       return { error: err }
     }
   }
@@ -101,8 +102,8 @@ export const useCreditosLoja = (loja_id?: string) => {
       toast({ title: 'Lançamento removido!' })
       await fetchLancamentos()
       return { error: null }
-    } catch (err: any) {
-      toast({ title: 'Erro ao remover lançamento', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao remover lançamento', description: getErrorMessage(err), variant: 'destructive' })
       return { error: err }
     }
   }

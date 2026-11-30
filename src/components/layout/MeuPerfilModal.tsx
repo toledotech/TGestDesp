@@ -9,6 +9,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { useToast } from '@/hooks/use-toast'
 import { supabase } from '@/integrations/supabase/client'
 import { User, Lock, Mail } from 'lucide-react'
+import { getErrorMessage } from '@/lib/errors'
 
 interface MeuPerfilModalProps {
   open: boolean
@@ -50,8 +51,8 @@ export function MeuPerfilModal({ open, onOpenChange }: MeuPerfilModalProps) {
 
       await refetch()
       toast({ title: 'Nome atualizado com sucesso!' })
-    } catch (err: any) {
-      toast({ title: 'Erro ao atualizar nome', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao atualizar nome', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setSavingNome(false)
     }

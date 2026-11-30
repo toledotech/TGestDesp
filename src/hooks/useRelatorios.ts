@@ -165,7 +165,7 @@ export const useRelatorios = () => {
       // Buscar dados financeiros
       await fetchDadosFinanceiros()
       await fetchFluxoCaixa()
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",

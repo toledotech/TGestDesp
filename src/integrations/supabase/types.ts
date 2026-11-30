@@ -721,6 +721,7 @@ export type Database = {
       admin_ban_user: { Args: { target_user_id: string }; Returns: undefined }
       admin_create_user: {
         Args: {
+          p_display_name?: string
           p_email: string
           p_empresa_id?: string
           p_password: string

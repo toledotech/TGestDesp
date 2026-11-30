@@ -77,7 +77,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       return { data, error: null }
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Erro no cadastro',
         description: 'Ocorreu um erro inesperado. Tente novamente.',
@@ -109,7 +109,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       toast({ title: 'Login realizado com sucesso!', description: 'Bem-vindo ao sistema.' })
       return { data, error: null }
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Erro no login',
         description: 'Ocorreu um erro inesperado. Tente novamente.',
@@ -133,7 +133,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       toast({ title: 'Logout realizado', description: 'Você foi desconectado com sucesso.' })
       return { error: null }
-    } catch (error: any) {
+    } catch (error) {
       toast({ title: 'Erro ao sair', description: 'Ocorreu um erro inesperado.', variant: 'destructive' })
       return { error }
     } finally {
@@ -160,7 +160,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         description: 'Verifique sua caixa de entrada para redefinir sua senha.',
       })
       return { error: null }
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Erro ao enviar email',
         description: 'Ocorreu um erro inesperado. Tente novamente.',
@@ -184,7 +184,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       toast({ title: 'Senha atualizada!', description: 'Sua senha foi alterada com sucesso.' })
       return { error: null }
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: 'Erro ao atualizar senha',
         description: 'Ocorreu um erro inesperado. Tente novamente.',

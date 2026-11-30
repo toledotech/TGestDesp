@@ -133,7 +133,7 @@ export const usePermissions = () => {
     if (!userProfile) return false
 
     try {
-      const { error } = await supabase.rpc('admin_update_user' as any, {
+      const { error } = await supabase.rpc('admin_update_user', {
         target_user_id: userProfile.user_id,
         p_display_name: userProfile.display_name ?? userProfile.user_id,
         p_email:        user?.email ?? '',

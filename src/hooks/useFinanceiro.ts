@@ -103,7 +103,7 @@ export const useFinanceiro = () => {
 
       setTransacoes(transacoesComCliente)
       calcularEstatisticas(transacoesComCliente)
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -182,7 +182,7 @@ export const useFinanceiro = () => {
       
       await fetchTransacoes()
       return { data, error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -230,7 +230,7 @@ export const useFinanceiro = () => {
       
       await fetchTransacoes()
       return { data, error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",
@@ -268,7 +268,7 @@ export const useFinanceiro = () => {
       
       await fetchTransacoes()
       return { error: null }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error)
       toast({
         title: "Erro inesperado",

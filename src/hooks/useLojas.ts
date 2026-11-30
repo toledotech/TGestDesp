@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
+import { getErrorMessage } from '@/lib/errors'
 
 export interface Loja {
   id: string
@@ -63,8 +64,8 @@ export const useLojas = () => {
       )
 
       setLojas(lojasComTotal)
-    } catch (err: any) {
-      toast({ title: 'Erro ao carregar lojas', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao carregar lojas', description: getErrorMessage(err), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -83,8 +84,8 @@ export const useLojas = () => {
       toast({ title: 'Loja cadastrada com sucesso!' })
       await fetchLojas()
       return { data, error: null }
-    } catch (err: any) {
-      toast({ title: 'Erro ao cadastrar loja', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao cadastrar loja', description: getErrorMessage(err), variant: 'destructive' })
       return { error: err }
     }
   }
@@ -104,8 +105,8 @@ export const useLojas = () => {
       toast({ title: 'Loja atualizada com sucesso!' })
       await fetchLojas()
       return { data, error: null }
-    } catch (err: any) {
-      toast({ title: 'Erro ao atualizar loja', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao atualizar loja', description: getErrorMessage(err), variant: 'destructive' })
       return { error: err }
     }
   }
@@ -123,8 +124,8 @@ export const useLojas = () => {
       toast({ title: 'Loja removida com sucesso!' })
       await fetchLojas()
       return { error: null }
-    } catch (err: any) {
-      toast({ title: 'Erro ao remover loja', description: err.message, variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro ao remover loja', description: getErrorMessage(err), variant: 'destructive' })
       return { error: err }
     }
   }

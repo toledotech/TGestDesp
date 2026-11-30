@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
+import { getErrorMessage } from '@/lib/errors'
 
 export interface Empresa {
   id: string
@@ -38,18 +39,18 @@ export const useEmpresas = () => {
   const fetchEmpresas = useCallback(async () => {
     setLoading(true)
     try {
-      const { data, error } = await supabase.rpc('supermaster_list_empresas' as any)
+      const { data, error } = await supabase.rpc('supermaster_list_empresas')
       if (error) throw error
       setEmpresas((data as Empresa[]) ?? [])
-    } catch (err: any) {
-      toast({ title: 'Erro', description: err.message ?? 'Erro ao listar empresas', variant: 'destructive' })
+    } catch (err) {
+      toast({ title: 'Erro', description: getErrorMessage(err, 'Erro ao listar empresas'), variant: 'destructive' })
     } finally {
       setLoading(false)
     }
   }, [])
 
   const fetchEmpresaUsers = useCallback(async (empresaId: string): Promise<EmpresaUser[]> => {
-    const { data, error } = await supabase.rpc('supermaster_list_empresa_users' as any, {
+    const { data, error } = await supabase.rpc('supermaster_list_empresa_users', {
       p_empresa_id: empresaId
     })
     if (error) throw error
@@ -57,13 +58,13 @@ export const useEmpresas = () => {
   }, [])
 
   const criarEmpresa = useCallback(async (params: CriarEmpresaParams) => {
-    const { data, error } = await supabase.rpc('supermaster_create_empresa' as any, {
+    const { data, error } = await supabase.rpc('supermaster_create_empresa', {
       p_nome:        params.nome,
-      p_cnpj:        params.cnpj ?? null,
+      p_cnpj:        params.cnpj ?? undefined,
       p_plano:       params.plano,
-      p_admin_nome:  params.admin_nome ?? null,
-      p_admin_email: params.admin_email ?? null,
-      p_admin_senha: params.admin_senha ?? null,
+      p_admin_nome:  params.admin_nome ?? undefined,
+      p_admin_email: params.admin_email ?? undefined,
+      p_admin_senha: params.admin_senha ?? undefined,
     })
     if (error) throw error
     await fetchEmpresas()
@@ -74,12 +75,12 @@ export const useEmpresas = () => {
     empresaId: string,
     params: { nome: string; cnpj?: string; plano?: string; ativo?: boolean }
   ) => {
-    const { error } = await supabase.rpc('supermaster_update_empresa' as any, {
+    const { error } = await supabase.rpc('supermaster_update_empresa', {
       p_empresa_id: empresaId,
       p_nome:       params.nome,
-      p_cnpj:       params.cnpj ?? null,
-      p_plano:      params.plano ?? null,
-      p_ativo:      params.ativo ?? null,
+      p_cnpj:       params.cnpj ?? undefined,
+      p_plano:      params.plano ?? undefined,
+      p_ativo:      params.ativo ?? undefined,
     })
     if (error) throw error
     await fetchEmpresas()
@@ -89,7 +90,7 @@ export const useEmpresas = () => {
     empresaId: string,
     params: { email: string; senha: string; nome?: string; role?: string }
   ) => {
-    const { error } = await supabase.rpc('admin_create_user' as any, {
+    const { error } = await supabase.rpc('admin_create_user', {
       p_email:      params.email,
       p_password:   params.senha,
       p_role:       params.role ?? 'admin',
