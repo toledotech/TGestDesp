@@ -14,6 +14,7 @@ import { CompromissoCard } from "@/components/agenda/CompromissoCard"
 import { CompromissoModal } from "@/components/agenda/CompromissoModal"
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth } from "date-fns"
 import { ptBR } from "date-fns/locale"
+import { ptBR as ptBRCalendario } from "react-day-picker/locale"
 import { Plus, CalendarDays, ClipboardList } from "lucide-react"
 
 export default function Agenda() {
@@ -68,7 +69,8 @@ export default function Agenda() {
 
   // ─── Calendário compartilhado ─────────────────────────────────────────────
 
-  const CalendarioLateral = () => (
+  // Elemento (não componente): um componente definido aqui seria remontado a cada render e perderia o mês navegado.
+  const calendarioLateral = (
     <Card className="lg:col-span-1">
       <CardHeader>
         <CardTitle className="text-base">Calendário</CardTitle>
@@ -79,18 +81,18 @@ export default function Agenda() {
           selected={selectedDate}
           onSelect={date => date && setSelectedDate(date)}
           className="rounded-md border"
-          locale={ptBR}
+          locale={ptBRCalendario}
           modifiers={{
             temPrazo: items.map(i => new Date(i.prazo)),
-            prazoCritico: items.filter(i => i.isCritico).map(i => new Date(i.prazo)),
+            prazoCritico: items.filter(i => i.isCritico && i.diasRestantes >= 0).map(i => new Date(i.prazo)),
             prazoVencido: items.filter(i => i.diasRestantes < 0).map(i => new Date(i.prazo)),
             temCompromisso: datasComCompromisso,
           }}
-          modifiersStyles={{
-            temPrazo: { fontWeight: 'bold' },
-            prazoCritico: { backgroundColor: 'hsl(var(--warning) / 0.2)', color: 'hsl(var(--warning))' },
-            prazoVencido: { backgroundColor: 'hsl(var(--destructive) / 0.2)', color: 'hsl(var(--destructive))' },
-            temCompromisso: { textDecoration: 'underline', textDecorationColor: 'hsl(var(--primary))' },
+          modifiersClassNames={{
+            temPrazo: "[&>button]:font-bold",
+            prazoCritico: "[&:not([aria-selected])>button]:bg-warning/20 [&:not([aria-selected])>button]:text-warning",
+            prazoVencido: "[&:not([aria-selected])>button]:bg-destructive/20 [&:not([aria-selected])>button]:text-destructive",
+            temCompromisso: "[&>button]:underline [&>button]:decoration-primary",
           }}
         />
         {/* Legenda */}
@@ -116,7 +118,7 @@ export default function Agenda() {
 
   const renderPrazosMonthView = () => (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <CalendarioLateral />
+      {calendarioLateral}
       <div className="lg:col-span-2">
         <Card>
           <CardHeader>
@@ -238,7 +240,7 @@ export default function Agenda() {
 
   const renderCompromissosView = () => (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <CalendarioLateral />
+      {calendarioLateral}
       <div className="lg:col-span-2 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">
