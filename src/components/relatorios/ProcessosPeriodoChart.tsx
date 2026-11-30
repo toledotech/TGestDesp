@@ -16,6 +16,7 @@ import {
   AreaChart
 } from "recharts"
 import { ProcessoPeriodo } from "@/hooks/useRelatorios"
+import type { PropsTooltip } from '@/components/relatorios/chart-types'
 
 interface ProcessosPeriodoChartProps {
   data: ProcessoPeriodo[]
@@ -29,15 +30,15 @@ export const ProcessosPeriodoChart = ({ data }: ProcessosPeriodoChartProps) => {
     }).format(value)
   }
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: PropsTooltip) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-background border border-border rounded-lg p-3 shadow-lg">
           <p className="font-medium">{`Período: ${label}`}</p>
-          {payload.map((entry: any, index: number) => (
+          {payload.map((entry, index) => (
             <p key={index} style={{ color: entry.color }} className="text-sm">
               {`${entry.dataKey === 'valor_total' || entry.dataKey === 'valor_medio' 
-                ? formatCurrency(entry.value) 
+                ? formatCurrency(entry.value ?? 0) 
                 : entry.value} ${
                   entry.dataKey === 'quantidade' ? 'processos' :
                   entry.dataKey === 'valor_total' ? '' :
@@ -108,8 +109,8 @@ export const ProcessosPeriodoChart = ({ data }: ProcessosPeriodoChartProps) => {
                   <YAxis yAxisId="right" orientation="right" />
                   <Tooltip 
                     content={<CustomTooltip />}
-                    formatter={(value: any, name: string) => [
-                      name === 'valor_total' || name === 'valor_medio' ? formatCurrency(value) : value,
+                    formatter={(value, name) => [
+                      name === 'valor_total' || name === 'valor_medio' ? formatCurrency(Number(value)) : value,
                       name === 'valor_total' ? 'Valor Total' : 'Valor Médio'
                     ]}
                   />

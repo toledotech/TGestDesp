@@ -5,6 +5,7 @@ import { VeiculoModal } from "@/components/veiculos/VeiculoModal"
 import { useVeiculos, Veiculo } from "@/hooks/useVeiculos"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Loader2 } from "lucide-react"
+import type { VeiculoFormData } from '@/hooks/useVeiculos'
 
 const Veiculos = () => {
   const { 
@@ -48,7 +49,7 @@ const Veiculos = () => {
     }
   }
 
-  const handleSalvarVeiculo = async (dados: any) => {
+  const handleSalvarVeiculo = async (dados: VeiculoFormData) => {
     if (modalMode === 'create') {
       return await criarVeiculo(dados)
     } else if (veiculoSelecionado) {

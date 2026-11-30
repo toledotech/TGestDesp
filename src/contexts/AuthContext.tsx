@@ -7,11 +7,11 @@ interface AuthContextData {
   user: User | null
   session: Session | null
   loading: boolean
-  signUp: (email: string, password: string, displayName?: string) => Promise<{ data?: any; error: any }>
-  signIn: (email: string, password: string) => Promise<{ data?: any; error: any }>
-  signOut: () => Promise<{ error: any }>
-  resetPassword: (email: string) => Promise<{ error: any }>
-  updatePassword: (newPassword: string) => Promise<{ error: any }>
+  signUp: (email: string, password: string, displayName?: string) => Promise<{ data?: unknown; error: unknown }>
+  signIn: (email: string, password: string) => Promise<{ data?: unknown; error: unknown }>
+  signOut: () => Promise<{ error: unknown }>
+  resetPassword: (email: string) => Promise<{ error: unknown }>
+  updatePassword: (newPassword: string) => Promise<{ error: unknown }>
 }
 
 const AuthContext = createContext<AuthContextData | undefined>(undefined)

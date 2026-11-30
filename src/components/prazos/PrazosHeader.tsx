@@ -136,7 +136,7 @@ export const PrazosHeader = ({
           </div>
         </div>
 
-        <Select value={filtroStatus} onValueChange={(value: any) => setFiltroStatus(value)}>
+        <Select value={filtroStatus} onValueChange={(value) => setFiltroStatus(value as typeof filtroStatus)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Status do Prazo" />
           </SelectTrigger>
@@ -149,7 +149,7 @@ export const PrazosHeader = ({
           </SelectContent>
         </Select>
 
-        <Select value={filtroProcesso} onValueChange={(value: any) => setFiltroProcesso(value)}>
+        <Select value={filtroProcesso} onValueChange={(value) => setFiltroProcesso(value as typeof filtroProcesso)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Status do Processo" />
           </SelectTrigger>

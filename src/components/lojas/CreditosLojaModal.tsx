@@ -38,7 +38,7 @@ export function CreditosLojaModal({ open, onOpenChange, loja }: CreditosLojaModa
   const [saving, setSaving] = useState(false)
   const [deleteId, setDeleteId] = useState<string | null>(null)
 
-  const set = (field: keyof CreditoLojaFormData, value: any) =>
+  const set = (field: keyof CreditoLojaFormData, value: CreditoLojaFormData[keyof CreditoLojaFormData]) =>
     setForm(p => ({ ...p, [field]: value }))
 
   const handleSalvar = async () => {

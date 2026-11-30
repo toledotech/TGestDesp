@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -7,8 +7,10 @@ import { Car, Plus, Edit, Trash2 } from "lucide-react"
 import { supabase } from "@/integrations/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { VeiculoModal } from "@/components/veiculos/VeiculoModal"
-import { Veiculo } from "@/hooks/useVeiculos"
+import { Veiculo, VeiculoFormData } from "@/hooks/useVeiculos"
 import { Cliente } from "@/hooks/useClientes"
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 interface ClienteVeiculosModalProps {
   cliente: Cliente
@@ -23,11 +25,7 @@ export function ClienteVeiculosModal({ cliente, open, onOpenChange }: ClienteVei
   const [veiculoSelecionado, setVeiculoSelecionado] = useState<Veiculo | null>(null)
   const { toast } = useToast()
 
-  useEffect(() => {
-    if (open) fetchVeiculos()
-  }, [open, cliente.id])
-
-  const fetchVeiculos = async () => {
+  const fetchVeiculos = useCallback(async () => {
     setLoading(true)
     try {
       const { data, error } = await supabase
@@ -43,9 +41,13 @@ export function ClienteVeiculosModal({ cliente, open, onOpenChange }: ClienteVei
     } finally {
       setLoading(false)
     }
-  }
+  }, [cliente.id, cliente.nome, toast])
 
-  const handleSalvar = async (dados: any) => {
+  useEffect(() => {
+    if (open) fetchVeiculos()
+  }, [open, cliente.id, fetchVeiculos])
+
+  const handleSalvar = async (dados: VeiculoFormData) => {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { error: 'Não autenticado' }
 
@@ -59,7 +61,7 @@ export function ClienteVeiculosModal({ cliente, open, onOpenChange }: ClienteVei
     } else {
       const { error } = await supabase
         .from('veiculos')
-        .insert([{ ...dados, cliente_id: cliente.id, user_id: user.id }])
+        .insert([semEmpresaId<TablesInsert<'veiculos'>>({ ...dados, cliente_id: cliente.id, user_id: user.id })])
       if (error) return { error }
       toast({ title: "Veículo adicionado com sucesso!" })
     }

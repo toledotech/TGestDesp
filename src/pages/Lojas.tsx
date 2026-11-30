@@ -32,7 +32,7 @@ interface LojaModalProps {
   open: boolean
   onOpenChange: (v: boolean) => void
   loja?: Loja | null
-  onSave: (dados: LojaFormData) => Promise<any>
+  onSave: (dados: LojaFormData) => Promise<{ error?: unknown }>
 }
 
 function LojaModal({ open, onOpenChange, loja, onSave }: LojaModalProps) {
@@ -43,7 +43,7 @@ function LojaModal({ open, onOpenChange, loja, onSave }: LojaModalProps) {
   } : formVazio)
   const [loading, setLoading] = useState(false)
 
-  const set = (field: keyof LojaFormData, value: any) =>
+  const set = (field: keyof LojaFormData, value: LojaFormData[keyof LojaFormData]) =>
     setForm(p => ({ ...p, [field]: value }))
 
   const handleSave = async () => {

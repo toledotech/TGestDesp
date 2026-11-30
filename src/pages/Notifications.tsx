@@ -132,7 +132,7 @@ const Notifications = () => {
       </div>
 
       {/* Filtros e Lista */}
-      <Tabs value={filter} onValueChange={(value) => setFilter(value as any)} className="w-full">
+      <Tabs value={filter} onValueChange={(value) => setFilter(value as typeof filter)} className="w-full">
         <TabsList>
           <TabsTrigger value="all">
             Todas ({notifications.length})

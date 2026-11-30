@@ -10,7 +10,7 @@ import { useClientes } from "@/hooks/useClientes"
 interface VeiculoModalProps {
   isOpen: boolean
   onClose: () => void
-  onSave: (dados: VeiculoFormData) => Promise<{ error: any } | { data: any; error: null }>
+  onSave: (dados: VeiculoFormData) => Promise<{ error: unknown } | { data: unknown; error: null }>
   veiculo?: Veiculo | null
   mode: 'create' | 'edit'
 }

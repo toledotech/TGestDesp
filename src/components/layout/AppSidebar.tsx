@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { usePermissions } from "@/hooks/usePermissions"
+import type { LucideIcon } from 'lucide-react'
 
 type MenuAccess = 'all' | 'admin' | 'super_admin'
 
@@ -35,7 +36,7 @@ const superMasterItems = [
   { title: "Painel Admin", url: "/admin", icon: Building2 },
 ]
 
-const allMenuItems: { title: string; url: string; icon: any; access: MenuAccess }[] = [
+const allMenuItems: { title: string; url: string; icon: LucideIcon; access: MenuAccess }[] = [
   { title: "Dashboard",        url: "/",             icon: Home,          access: 'all'        },
   { title: "Processos",        url: "/processos",    icon: FileText,      access: 'all'        },
   { title: "Agenda",           url: "/agenda",       icon: Calendar,      access: 'all'        },

@@ -1,6 +1,7 @@
 import { ResponsiveContainer, ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine } from 'recharts'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { TrendingUp, TrendingDown, DollarSign } from 'lucide-react'
+import type { PropsTooltip } from '@/components/relatorios/chart-types'
 
 interface FluxoCaixaPeriodo {
   periodo: string
@@ -22,14 +23,14 @@ const formatCurrency = (value: number) => {
 }
 
 export const FluxoCaixaChart = ({ data }: FluxoCaixaChartProps) => {
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: PropsTooltip) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-popover p-4 border rounded-lg shadow-md">
           <p className="font-medium mb-2">{`Período: ${label}`}</p>
-          {payload.map((entry: any, index: number) => (
+          {payload.map((entry, index) => (
             <p key={index} style={{ color: entry.color }} className="text-sm">
-              {`${entry.name}: ${formatCurrency(entry.value)}`}
+              {`${entry.name}: ${formatCurrency(entry.value ?? 0)}`}
             </p>
           ))}
         </div>

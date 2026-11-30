@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { supabase } from "@/integrations/supabase/client"
 import { useAuth } from "@/hooks/useAuth"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Store } from "lucide-react"
 import type { RelatorioFiltros } from "@/hooks/useRelatorios"
+import type { Enums } from '@/integrations/supabase/types'
 
 interface LojaResumo {
   loja_id: string
@@ -34,12 +35,7 @@ export const ProcessosLojaTable = ({ filtros }: ProcessosLojaTableProps) => {
   const [semLoja, setSemLoja] = useState<Omit<LojaResumo, 'loja_id' | 'loja_nome' | 'loja_tipo'> | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    if (!user) return
-    fetchDados()
-  }, [user, filtros.data_inicio, filtros.data_fim, filtros.status_filtro, filtros.servico_filtro])
-
-  const fetchDados = async () => {
+  const fetchDados = useCallback(async () => {
     setLoading(true)
     try {
       let query = supabase
@@ -55,17 +51,17 @@ export const ProcessosLojaTable = ({ filtros }: ProcessosLojaTableProps) => {
 
       if (filtros.status_filtro === 'concluidos') query = query.eq('status', 'Concluído')
       else if (filtros.status_filtro === 'pendentes') query = query.neq('status', 'Concluído')
-      if (filtros.servico_filtro !== 'todos') query = query.eq('servico', filtros.servico_filtro as any)
+      if (filtros.servico_filtro !== 'todos') query = query.eq('servico', filtros.servico_filtro as Enums<'servico_tipo'>)
 
       const { data, error } = await query
       if (error) throw error
 
       // Agrupar por loja
       const mapa = new Map<string, LojaResumo>()
-      let semLojaAcum = { quantidade: 0, valor_servicos: 0, valor_dut: 0, valor_boleto: 0, valor_total: 0, concluidos: 0, pendentes: 0 }
+      const semLojaAcum = { quantidade: 0, valor_servicos: 0, valor_dut: 0, valor_boleto: 0, valor_total: 0, concluidos: 0, pendentes: 0 }
 
       for (const p of data || []) {
-        const loja = (p as any).loja
+        const loja = p.loja
         const vDut = Number(p.valor_dut ?? 0)
         const vBoleto = Number(p.valor_boleto ?? 0)
         const vServico = Number(p.valor ?? 0)
@@ -116,7 +112,12 @@ export const ProcessosLojaTable = ({ filtros }: ProcessosLojaTableProps) => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filtros.data_fim, filtros.data_inicio, filtros.servico_filtro, filtros.status_filtro, user])
+
+  useEffect(() => {
+    if (!user) return
+    fetchDados()
+  }, [user, filtros.data_inicio, filtros.data_fim, filtros.status_filtro, filtros.servico_filtro, fetchDados])
 
   const totalGeral = {
     quantidade:      dados.reduce((s, r) => s + r.quantidade, 0)      + (semLoja?.quantidade ?? 0),

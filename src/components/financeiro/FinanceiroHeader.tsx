@@ -153,7 +153,7 @@ export const FinanceiroHeader = ({
           </div>
         </div>
 
-        <Select value={filtroTipo} onValueChange={(value: any) => setFiltroTipo(value)}>
+        <Select value={filtroTipo} onValueChange={(value) => setFiltroTipo(value as typeof filtroTipo)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Tipo" />
           </SelectTrigger>
@@ -164,7 +164,7 @@ export const FinanceiroHeader = ({
           </SelectContent>
         </Select>
 
-        <Select value={filtroStatus} onValueChange={(value: any) => setFiltroStatus(value)}>
+        <Select value={filtroStatus} onValueChange={(value) => setFiltroStatus(value as typeof filtroStatus)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>

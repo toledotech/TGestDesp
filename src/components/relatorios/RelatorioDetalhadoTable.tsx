@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { supabase } from "@/integrations/supabase/client"
 import { useAuth } from "@/hooks/useAuth"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ListOrdered } from "lucide-react"
 import type { RelatorioFiltros } from "@/hooks/useRelatorios"
+import type { Enums } from '@/integrations/supabase/types'
 
 interface ProcessoDetalhado {
   id: string
@@ -38,12 +39,7 @@ export const RelatorioDetalhadoTable = ({ filtros }: RelatorioDetalhadoTableProp
   const [dados, setDados] = useState<ProcessoDetalhado[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    if (!user) return
-    fetchDados()
-  }, [user, filtros.data_inicio, filtros.data_fim, filtros.status_filtro, filtros.servico_filtro])
-
-  const fetchDados = async () => {
+  const fetchDados = useCallback(async () => {
     setLoading(true)
     try {
       let query = supabase
@@ -60,14 +56,14 @@ export const RelatorioDetalhadoTable = ({ filtros }: RelatorioDetalhadoTableProp
 
       if (filtros.status_filtro === 'concluidos') query = query.eq('status', 'Concluído')
       else if (filtros.status_filtro === 'pendentes') query = query.neq('status', 'Concluído')
-      if (filtros.servico_filtro !== 'todos') query = query.eq('servico', filtros.servico_filtro as any)
+      if (filtros.servico_filtro !== 'todos') query = query.eq('servico', filtros.servico_filtro as Enums<'servico_tipo'>)
 
       const { data, error } = await query
       if (error) throw error
 
       // Buscar créditos de lojas vinculados a cada processo via transações financeiras
       const processosIds = (data || []).map(p => p.id)
-      let creditosMap: Record<string, number> = {}
+      const creditosMap: Record<string, number> = {}
 
       if (processosIds.length > 0) {
         const { data: transacoes } = await supabase
@@ -85,8 +81,8 @@ export const RelatorioDetalhadoTable = ({ filtros }: RelatorioDetalhadoTableProp
       }
 
       const lista: ProcessoDetalhado[] = (data || []).map(p => {
-        const cliente = (p as any).cliente
-        const veiculo = (p as any).veiculo
+        const cliente = p.cliente
+        const veiculo = p.veiculo
         const valor = Number(p.valor ?? 0)
         const credito = creditosMap[p.id] || 0
         return {
@@ -111,7 +107,12 @@ export const RelatorioDetalhadoTable = ({ filtros }: RelatorioDetalhadoTableProp
     } finally {
       setLoading(false)
     }
-  }
+  }, [filtros.data_fim, filtros.data_inicio, filtros.servico_filtro, filtros.status_filtro, user])
+
+  useEffect(() => {
+    if (!user) return
+    fetchDados()
+  }, [user, filtros.data_inicio, filtros.data_fim, filtros.status_filtro, filtros.servico_filtro, fetchDados])
 
   const totais = dados.reduce(
     (acc, p) => ({

@@ -1,6 +1,7 @@
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar } from 'recharts'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { PropsTooltip } from '@/components/relatorios/chart-types'
 
 interface ReceitaDespesaPeriodo {
   periodo: string
@@ -21,14 +22,14 @@ const formatCurrency = (value: number) => {
 }
 
 export const ReceitasDespesasChart = ({ data }: ReceitasDespesasChartProps) => {
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: PropsTooltip) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-popover p-3 border rounded-lg shadow-md">
           <p className="font-medium">{`Período: ${label}`}</p>
-          {payload.map((entry: any, index: number) => (
+          {payload.map((entry, index) => (
             <p key={index} style={{ color: entry.color }} className="text-sm">
-              {`${entry.name}: ${formatCurrency(entry.value)}`}
+              {`${entry.name}: ${formatCurrency(entry.value ?? 0)}`}
             </p>
           ))}
         </div>

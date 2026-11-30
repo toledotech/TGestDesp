@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useClientes, Cliente } from "@/hooks/useClientes"
+import { useClientes, Cliente, CreateClienteData, UpdateClienteData } from "@/hooks/useClientes"
 import { ClientesHeader } from "@/components/clientes/ClientesHeader"
 import { ClienteCard } from "@/components/clientes/ClienteCard"
 import { ClienteModal } from "@/components/clientes/ClienteModal"
@@ -50,11 +50,11 @@ export default function Clientes() {
     }
   }
 
-  const handleSaveCliente = async (data: any) => {
+  const handleSaveCliente = async (data: CreateClienteData | UpdateClienteData) => {
     if (modalMode === 'create') {
       await createCliente(data)
     } else {
-      await updateCliente(data)
+      await updateCliente(data as UpdateClienteData)
     }
   }
 

@@ -10,7 +10,7 @@ import { ptBR } from "date-fns/locale"
 
 interface PrazoCardProps {
   processo: ProcessoPrazo
-  onUpdatePrazo: (id: string, novoPrazo: string) => Promise<{ error: any } | { error: null }>
+  onUpdatePrazo: (id: string, novoPrazo: string) => Promise<{ error: unknown } | { error: null }>
 }
 
 export const PrazoCard = ({ processo, onUpdatePrazo }: PrazoCardProps) => {

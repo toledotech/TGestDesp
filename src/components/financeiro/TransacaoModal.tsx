@@ -12,7 +12,7 @@ import { useProcessos } from "@/hooks/useProcessos"
 interface TransacaoModalProps {
   isOpen: boolean
   onClose: () => void
-  onSave: (dados: TransacaoFormData) => Promise<{ error: any } | { data: any; error: null }>
+  onSave: (dados: TransacaoFormData) => Promise<{ error: unknown } | { data: unknown; error: null }>
   transacao?: TransacaoFinanceira | null
   mode: 'create' | 'edit'
 }
