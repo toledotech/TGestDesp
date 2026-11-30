@@ -4,6 +4,12 @@ import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, format, parseISO, eachMonthOfInterval, eachWeekOfInterval, addWeeks, addMonths } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import type { Enums, Tables } from '@/integrations/supabase/types'
+
+type ProcessoRelatorio = Pick<Tables<'processos'>, 'id' | 'numero_protocolo' | 'created_at' | 'prazo' | 'status' | 'servico' | 'valor'> & {
+  clientes: { nome: string } | null
+}
+type TransacaoRelatorio = Tables<'transacoes_financeiras'>
 
 export interface ProcessoPeriodo {
   periodo: string
@@ -127,7 +133,7 @@ export const useRelatorios = () => {
 
       // Aplicar filtro de serviço se necessário
       if (filtros.servico_filtro !== 'todos') {
-        query = query.eq('servico', filtros.servico_filtro as any)
+        query = query.eq('servico', filtros.servico_filtro as Enums<'servico_tipo'>)
       }
 
       const { data, error } = await query.order('created_at', { ascending: true })
@@ -177,8 +183,8 @@ export const useRelatorios = () => {
     }
   }
 
-  const agruparPorPeriodo = (processos: any[], agrupamento: 'mensal' | 'semanal'): ProcessoPeriodo[] => {
-    const grupos = new Map<string, any[]>()
+  const agruparPorPeriodo = (processos: ProcessoRelatorio[], agrupamento: 'mensal' | 'semanal'): ProcessoPeriodo[] => {
+    const grupos = new Map<string, ProcessoRelatorio[]>()
     
     // Criar todos os períodos no intervalo selecionado
     const dataInicio = parseISO(filtros.data_inicio)
@@ -247,8 +253,8 @@ export const useRelatorios = () => {
       })
   }
 
-  const agruparPorStatus = (processos: any[]): ProcessoStatus[] => {
-    const grupos = new Map<string, any[]>()
+  const agruparPorStatus = (processos: ProcessoRelatorio[]): ProcessoStatus[] => {
+    const grupos = new Map<string, ProcessoRelatorio[]>()
     
     // Agrupar processos por status
     processos.forEach(processo => {
@@ -293,8 +299,8 @@ export const useRelatorios = () => {
     return cores[status] ?? '#6b7280'
   }
 
-  const agruparPorCliente = (processos: any[]): ProcessoCliente[] => {
-    const grupos = new Map<string, any[]>()
+  const agruparPorCliente = (processos: ProcessoRelatorio[]): ProcessoCliente[] => {
+    const grupos = new Map<string, ProcessoRelatorio[]>()
     
     // Agrupar processos por cliente
     processos.forEach(processo => {
@@ -328,8 +334,8 @@ export const useRelatorios = () => {
       .sort((a, b) => b.quantidade - a.quantidade) // Ordenar por quantidade (maior primeiro)
   }
 
-  const agruparPorServico = (processos: any[]): ProcessoServico[] => {
-    const grupos = new Map<string, any[]>()
+  const agruparPorServico = (processos: ProcessoRelatorio[]): ProcessoServico[] => {
+    const grupos = new Map<string, ProcessoRelatorio[]>()
     
     // Agrupar processos por serviço
     processos.forEach(processo => {
@@ -361,15 +367,15 @@ export const useRelatorios = () => {
       .sort((a, b) => b.quantidade - a.quantidade) // Ordenar por quantidade (maior primeiro)
   }
 
-  const agruparPorPrazo = (processos: any[]): ControlePrazo[] => {
+  const agruparPorPrazo = (processos: ProcessoRelatorio[]): ControlePrazo[] => {
     const hoje = new Date()
     hoje.setHours(0, 0, 0, 0)
     
-    const vencidos: any[] = []
-    const venceHoje: any[] = []
-    const proximos7: any[] = []
-    const proximos15: any[] = []
-    const proximos30: any[] = []
+    const vencidos: ControlePrazo['processos'] = []
+    const venceHoje: ControlePrazo['processos'] = []
+    const proximos7: ControlePrazo['processos'] = []
+    const proximos15: ControlePrazo['processos'] = []
+    const proximos30: ControlePrazo['processos'] = []
 
     processos.forEach(processo => {
       if (!processo.prazo) return
@@ -435,7 +441,7 @@ export const useRelatorios = () => {
     }
   }
 
-  const agruparTransacoesPorPeriodo = (transacoes: any[]): ReceitaDespesaPeriodo[] => {
+  const agruparTransacoesPorPeriodo = (transacoes: TransacaoRelatorio[]): ReceitaDespesaPeriodo[] => {
     const grupos = new Map<string, { receitas: number; despesas: number }>()
     
     // Criar todos os períodos no intervalo selecionado
@@ -530,7 +536,7 @@ export const useRelatorios = () => {
     }
   }
 
-  const agruparFluxoCaixaPorPeriodo = (transacoes: any[]): FluxoCaixaPeriodo[] => {
+  const agruparFluxoCaixaPorPeriodo = (transacoes: TransacaoRelatorio[]): FluxoCaixaPeriodo[] => {
     const grupos = new Map<string, { entradas: number; saidas: number }>()
     
     // Criar todos os períodos no intervalo selecionado
@@ -633,6 +639,9 @@ export const useRelatorios = () => {
 
   useEffect(() => {
     fetchProcessosPeriodo()
+    // Recarrega só quando o usuário ou os filtros mudam. As funções de busca e agrupamento
+    // são recriadas a cada render e leem esses mesmos valores; listá-las faria refetch em loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, filtros])
 
   return {

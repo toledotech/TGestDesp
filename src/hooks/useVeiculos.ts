@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export interface Veiculo {
   id: string
@@ -35,7 +37,7 @@ export const useVeiculos = () => {
   const { toast } = useToast()
   const { user } = useAuth()
 
-  const fetchVeiculos = async () => {
+  const fetchVeiculos = useCallback(async () => {
     if (!user) return
 
     try {
@@ -78,7 +80,7 @@ export const useVeiculos = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast, user])
 
   const criarVeiculo = async (dados: VeiculoFormData) => {
     if (!user) return { error: 'Usuário não autenticado' }
@@ -86,10 +88,10 @@ export const useVeiculos = () => {
     try {
       const { data, error } = await supabase
         .from('veiculos')
-        .insert([{
+        .insert([semEmpresaId<TablesInsert<'veiculos'>>({
           ...dados,
           user_id: user.id
-        }] as any)
+        })])
         .select()
         .single()
 
@@ -240,7 +242,7 @@ export const useVeiculos = () => {
 
   useEffect(() => {
     fetchVeiculos()
-  }, [user])
+  }, [user, fetchVeiculos])
 
   return {
     veiculos: veiculosFiltrados,

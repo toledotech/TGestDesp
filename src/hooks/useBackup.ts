@@ -5,16 +5,24 @@ import { toast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import JSZip from 'jszip'
+import type { Tables } from '@/integrations/supabase/types'
+
+interface LinhaBackup extends Record<string, unknown> {
+  clientes?: { nome?: string | null } | null
+  veiculos?: { marca: string; modelo: string; placa: string } | null
+}
 
 interface BackupData {
   timestamp: string
-  empresa: any
-  processos: any[]
-  clientes: any[]
-  veiculos: any[]
-  transacoes: any[]
-  configuracoes: any
+  empresa: Tables<'configuracoes_empresa'> | null
+  processos: LinhaBackup[]
+  clientes: LinhaBackup[]
+  veiculos: LinhaBackup[]
+  transacoes: LinhaBackup[]
+  configuracoes: Tables<'configuracoes_empresa'> | null
 }
+
+const toDate = (value: unknown) => new Date(value as string)
 
 export const useBackup = () => {
   const [loading, setLoading] = useState(false)
@@ -111,7 +119,7 @@ export const useBackup = () => {
     }
   }
 
-  const convertToCSV = (data: any[], headers: string[]) => {
+  const convertToCSV = (data: Record<string, unknown>[], headers: string[]) => {
     const csvHeaders = headers.join(',')
     const csvRows = data.map(row => {
       return headers.map(header => {
@@ -158,7 +166,7 @@ export const useBackup = () => {
       // Processar dados para CSV
       const processedSheets = sheets.map(sheet => {
         const processedData = sheet.data.map(item => {
-          const processed: any = {}
+          const processed: Record<string, unknown> = {}
           sheet.headers.forEach(header => {
             switch (header) {
               case 'cliente_nome':
@@ -169,10 +177,10 @@ export const useBackup = () => {
                 break
               case 'prazo':
               case 'data_transacao':
-                processed[header] = item[header] ? format(new Date(item[header]), 'dd/MM/yyyy', { locale: ptBR }) : ''
+                processed[header] = item[header] ? format(toDate(item[header]), 'dd/MM/yyyy', { locale: ptBR }) : ''
                 break
               case 'created_at':
-                processed[header] = format(new Date(item[header]), 'dd/MM/yyyy HH:mm', { locale: ptBR })
+                processed[header] = format(toDate(item[header]), 'dd/MM/yyyy HH:mm', { locale: ptBR })
                 break
               case 'valor':
                 processed[header] = `R$ ${Number(item[header]).toFixed(2).replace('.', ',')}`

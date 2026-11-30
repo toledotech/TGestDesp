@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { ProcessoStatus } from './useProcessos'
@@ -44,7 +44,7 @@ export const useDashboard = () => {
   const [loading, setLoading] = useState(true)
   const { toast } = useToast()
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true)
 
@@ -132,11 +132,11 @@ export const useDashboard = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast])
 
   useEffect(() => {
     fetchDashboardData()
-  }, [])
+  }, [fetchDashboardData])
 
   return {
     stats,

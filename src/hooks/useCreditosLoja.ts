@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
 import { getErrorMessage } from '@/lib/errors'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export type TipoCredito = 'credito' | 'debito'
 
@@ -41,7 +43,7 @@ export const useCreditosLoja = (loja_id?: string) => {
   const { toast } = useToast()
   const { user } = useAuth()
 
-  const fetchLancamentos = async () => {
+  const fetchLancamentos = useCallback(async () => {
     if (!user || !loja_id) return
     try {
       setLoading(true)
@@ -63,19 +65,19 @@ export const useCreditosLoja = (loja_id?: string) => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [loja_id, toast, user])
 
   const criarLancamento = async (dados: CreditoLojaFormData) => {
     if (!user || !loja_id) return { error: 'Não autenticado' }
     try {
       const { data, error } = await supabase
         .from('creditos_lojas')
-        .insert([{
+        .insert([semEmpresaId<TablesInsert<'creditos_lojas'>>({
           ...dados,
           loja_id,
           user_id: user.id,
           processo_id: dados.processo_id || null,
-        }] as any)
+        })])
         .select()
         .single()
 
@@ -116,7 +118,7 @@ export const useCreditosLoja = (loja_id?: string) => {
   const totalCreditos = lancamentos.filter(l => l.tipo === 'credito').reduce((s, l) => s + l.valor, 0)
   const totalDebitos  = lancamentos.filter(l => l.tipo === 'debito').reduce((s, l) => s + l.valor, 0)
 
-  useEffect(() => { fetchLancamentos() }, [user, loja_id])
+  useEffect(() => { fetchLancamentos() }, [user, loja_id, fetchLancamentos])
 
   return {
     lancamentos,

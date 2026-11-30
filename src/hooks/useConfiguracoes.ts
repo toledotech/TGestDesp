@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from './useAuth'
 import { toast } from '@/hooks/use-toast'
 import { Database } from '@/integrations/supabase/types'
+import { fromJson, toJson } from '@/lib/supabase-helpers'
 
 type ConfiguracoesEmpresaRow = Database['public']['Tables']['configuracoes_empresa']['Row']
 type ConfiguracoesEmpresaInsert = Database['public']['Tables']['configuracoes_empresa']['Insert']
@@ -44,7 +45,7 @@ export const useConfiguracoes = () => {
   const [loading, setLoading] = useState(true)
   const { user } = useAuth()
 
-  const fetchConfiguracoes = async () => {
+  const fetchConfiguracoes = useCallback(async () => {
     if (!user) return
 
     try {
@@ -59,8 +60,8 @@ export const useConfiguracoes = () => {
       if (data) {
         const mappedData: ConfiguracoesEmpresa = {
           ...data,
-          configuracoes_notificacao: data.configuracoes_notificacao as any,
-          configuracoes_sistema: data.configuracoes_sistema as any,
+          configuracoes_notificacao: fromJson<ConfiguracoesEmpresa['configuracoes_notificacao']>(data.configuracoes_notificacao),
+          configuracoes_sistema: fromJson<ConfiguracoesEmpresa['configuracoes_sistema']>(data.configuracoes_sistema),
         }
         setConfiguracoes(mappedData)
       } else {
@@ -76,7 +77,7 @@ export const useConfiguracoes = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [user])
 
   const salvarConfiguracoes = async (dados: Partial<ConfiguracoesEmpresa>) => {
     if (!user) return
@@ -99,13 +100,13 @@ export const useConfiguracoes = () => {
         site: dados.site || null,
         logo_url: dados.logo_url || null,
         cor_tema: dados.cor_tema || '#2563eb',
-        configuracoes_notificacao: dados.configuracoes_notificacao as any,
-        configuracoes_sistema: dados.configuracoes_sistema as any,
+        configuracoes_notificacao: toJson(dados.configuracoes_notificacao),
+        configuracoes_sistema: toJson(dados.configuracoes_sistema),
       }
 
       const { data, error } = await supabase
         .from('configuracoes_empresa')
-        .upsert(dadosFormatados as any, { onConflict: 'empresa_id' })
+        .upsert(dadosFormatados, { onConflict: 'empresa_id' })
         .select()
         .single()
 
@@ -114,8 +115,8 @@ export const useConfiguracoes = () => {
       if (data) {
         const mappedData: ConfiguracoesEmpresa = {
           ...data,
-          configuracoes_notificacao: data.configuracoes_notificacao as any,
-          configuracoes_sistema: data.configuracoes_sistema as any,
+          configuracoes_notificacao: fromJson<ConfiguracoesEmpresa['configuracoes_notificacao']>(data.configuracoes_notificacao),
+          configuracoes_sistema: fromJson<ConfiguracoesEmpresa['configuracoes_sistema']>(data.configuracoes_sistema),
         }
         setConfiguracoes(mappedData)
       }
@@ -178,7 +179,7 @@ export const useConfiguracoes = () => {
 
   useEffect(() => {
     fetchConfiguracoes()
-  }, [user])
+  }, [user, fetchConfiguracoes])
 
   return {
     configuracoes,

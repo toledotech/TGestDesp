@@ -47,7 +47,7 @@ export const useEmpresas = () => {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [toast])
 
   const fetchEmpresaUsers = useCallback(async (empresaId: string): Promise<EmpresaUser[]> => {
     const { data, error } = await supabase.rpc('supermaster_list_empresa_users', {

@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { PLANO_LIMITE_PROCESSOS } from '@/hooks/usePlanLimits'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export interface Cliente {
   id: string
@@ -88,7 +90,7 @@ export const useProcessos = () => {
   const [loading, setLoading] = useState(true)
   const { toast } = useToast()
 
-  const fetchProcessos = async () => {
+  const fetchProcessos = useCallback(async () => {
     try {
       setLoading(true)
       const { data, error } = await supabase
@@ -113,7 +115,7 @@ export const useProcessos = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast])
 
   const fetchClientes = async () => {
     try {
@@ -185,7 +187,7 @@ export const useProcessos = () => {
 
       const { data, error } = await supabase
         .from('processos')
-        .insert(dadosNormalizados as any)
+        .insert(semEmpresaId<TablesInsert<'processos'>, 'numero_protocolo'>(dadosNormalizados))
         .select(`
           *,
           cliente:clientes(*),
@@ -206,7 +208,7 @@ export const useProcessos = () => {
           veiculo ? `${veiculo.marca} ${veiculo.modelo} - ${veiculo.placa}` : null,
         ].filter(Boolean).join(' | ')
 
-        await supabase.from('transacoes_financeiras').insert([{
+        await supabase.from('transacoes_financeiras').insert([semEmpresaId<TablesInsert<'transacoes_financeiras'>>({
           tipo: 'receita',
           categoria: 'Serviços Prestados',
           descricao,
@@ -216,7 +218,7 @@ export const useProcessos = () => {
           cliente_id: processoData.cliente_id,
           status: 'pendente',
           user_id: user.id,
-        }] as any)
+        })])
       }
 
       setProcessos(prev => [data, ...prev])
@@ -301,7 +303,7 @@ export const useProcessos = () => {
 
       const { data, error } = await supabase
         .from('clientes')
-        .insert([{ ...cliente, user_id: user.id }] as any)
+        .insert([semEmpresaId<TablesInsert<'clientes'>>({ ...cliente, user_id: user.id })])
         .select()
         .single()
 
@@ -331,7 +333,7 @@ export const useProcessos = () => {
 
       const { data, error } = await supabase
         .from('veiculos')
-        .insert([{ ...veiculo, user_id: user.id }] as any)
+        .insert([semEmpresaId<TablesInsert<'veiculos'>>({ ...veiculo, user_id: user.id })])
         .select()
         .single()
 
@@ -358,7 +360,7 @@ export const useProcessos = () => {
     fetchProcessos()
     fetchClientes()
     fetchVeiculos()
-  }, [])
+  }, [fetchProcessos])
 
   return {
     processos,

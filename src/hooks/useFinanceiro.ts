@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/useAuth'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export interface TransacaoFinanceira {
   id: string
@@ -60,7 +62,7 @@ export const useFinanceiro = () => {
   const { toast } = useToast()
   const { user } = useAuth()
 
-  const fetchTransacoes = async () => {
+  const fetchTransacoes = useCallback(async () => {
     if (!user) return
 
     try {
@@ -113,7 +115,7 @@ export const useFinanceiro = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast, user])
 
   const calcularEstatisticas = (transacoes: TransacaoFinanceira[]) => {
     const agora = new Date()
@@ -158,10 +160,10 @@ export const useFinanceiro = () => {
     try {
       const { data, error } = await supabase
         .from('transacoes_financeiras')
-        .insert([{
+        .insert([semEmpresaId<TablesInsert<'transacoes_financeiras'>>({
           ...dados,
           user_id: user.id
-        }] as any)
+        })])
         .select()
         .single()
 
@@ -293,7 +295,7 @@ export const useFinanceiro = () => {
 
   useEffect(() => {
     fetchTransacoes()
-  }, [user])
+  }, [user, fetchTransacoes])
 
   return {
     transacoes: transacoesFiltradas,

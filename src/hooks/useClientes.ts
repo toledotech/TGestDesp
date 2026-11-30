@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
+import { semEmpresaId } from '@/lib/supabase-helpers'
+import type { TablesInsert } from '@/integrations/supabase/types'
 
 export interface Cliente {
   id: string
@@ -38,7 +40,7 @@ export function useClientes() {
   const [searchTerm, setSearchTerm] = useState('')
   const { toast } = useToast()
 
-  const fetchClientes = async () => {
+  const fetchClientes = useCallback(async () => {
     try {
       setLoading(true)
       const { data, error } = await supabase
@@ -58,7 +60,7 @@ export function useClientes() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [toast])
 
   const createCliente = async (clienteData: CreateClienteData) => {
     try {
@@ -67,7 +69,7 @@ export function useClientes() {
 
       const { data, error } = await supabase
         .from('clientes')
-        .insert([{ ...clienteData, user_id: user.data.user.id }] as any)
+        .insert([semEmpresaId<TablesInsert<'clientes'>>({ ...clienteData, user_id: user.data.user.id })])
         .select()
         .single()
 
@@ -204,7 +206,7 @@ export function useClientes() {
 
   useEffect(() => {
     fetchClientes()
-  }, [])
+  }, [fetchClientes])
 
   return {
     clientes: getFilteredClientes(),
