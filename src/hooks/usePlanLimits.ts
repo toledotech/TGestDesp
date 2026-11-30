@@ -33,15 +33,15 @@ const PLANO_RECEITAS_DESPESAS: Record<string, boolean> = {
 }
 
 // Tier desconhecido/futuro → acesso total (evita bloquear sem querer)
-const getPlanoLimite = (tier: string): number | null =>
+export const getPlanoLimite = (tier: string): number | null =>
   Object.prototype.hasOwnProperty.call(PLANO_LIMITE_PROCESSOS, tier)
     ? PLANO_LIMITE_PROCESSOS[tier]
     : null
 
-const getFluxoCaixa = (tier: string): boolean =>
+export const getFluxoCaixa = (tier: string): boolean =>
   PLANO_FLUXO_CAIXA[tier] ?? true
 
-const getReceitasDespesas = (tier: string): boolean =>
+export const getReceitasDespesas = (tier: string): boolean =>
   PLANO_RECEITAS_DESPESAS[tier] ?? true
 
 // ─── Interface ────────────────────────────────────────────────────────────────
