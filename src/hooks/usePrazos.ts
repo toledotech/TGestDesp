@@ -28,6 +28,31 @@ export interface EstatisticasPrazos {
   valorHoje: number
 }
 
+export const calcularStatusPrazo = (prazo: string | null, hoje: Date = new Date()): { dias_restantes: number; status_prazo: 'vencido' | 'hoje' | 'proximo' | 'normal' } => {
+  const inicioHoje = new Date(hoje)
+  inicioHoje.setHours(0, 0, 0, 0)
+  
+  const dataPrazo = new Date(prazo ?? 0)
+  dataPrazo.setHours(0, 0, 0, 0)
+  
+  const diffTime = dataPrazo.getTime() - inicioHoje.getTime()
+  const dias_restantes = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+  
+  let status_prazo: 'vencido' | 'hoje' | 'proximo' | 'normal'
+  
+  if (dias_restantes < 0) {
+    status_prazo = 'vencido'
+  } else if (dias_restantes === 0) {
+    status_prazo = 'hoje'
+  } else if (dias_restantes <= 7) {
+    status_prazo = 'proximo'
+  } else {
+    status_prazo = 'normal'
+  }
+  
+  return { dias_restantes, status_prazo }
+}
+
 export const usePrazos = () => {
   const [processos, setProcessos] = useState<ProcessoPrazo[]>([])
   const [loading, setLoading] = useState(true)
@@ -36,31 +61,6 @@ export const usePrazos = () => {
   const [filtroProcesso, setFiltroProcesso] = useState<'all' | 'Recebido' | 'Em Conferência' | 'No DETRAN' | 'Aguardando Pagamento' | 'Concluído'>('all')
   const { toast } = useToast()
   const { user } = useAuth()
-
-  const calcularStatusPrazo = (prazo: string | null): { dias_restantes: number; status_prazo: 'vencido' | 'hoje' | 'proximo' | 'normal' } => {
-    const hoje = new Date()
-    hoje.setHours(0, 0, 0, 0)
-    
-    const dataPrazo = new Date(prazo ?? 0)
-    dataPrazo.setHours(0, 0, 0, 0)
-    
-    const diffTime = dataPrazo.getTime() - hoje.getTime()
-    const dias_restantes = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-    
-    let status_prazo: 'vencido' | 'hoje' | 'proximo' | 'normal'
-    
-    if (dias_restantes < 0) {
-      status_prazo = 'vencido'
-    } else if (dias_restantes === 0) {
-      status_prazo = 'hoje'
-    } else if (dias_restantes <= 7) {
-      status_prazo = 'proximo'
-    } else {
-      status_prazo = 'normal'
-    }
-    
-    return { dias_restantes, status_prazo }
-  }
 
   const fetchProcessos = useCallback(async () => {
     if (!user) return
