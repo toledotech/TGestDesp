@@ -35,6 +35,7 @@ Antes de dizer que terminou: `typecheck`, `lint`, `build` e `test`.
 - `user_profiles`: o usuário só altera o próprio `display_name`. `role`, `empresa_id` e `permissions` mudam apenas por RPC `SECURITY DEFINER` (`admin_*`, `supermaster_*`), que validam o papel do chamador.
 - **Não referencie `user_profiles` dentro de uma policy de `user_profiles`** (nem com `(select auth.uid())` aninhado): dá "infinite recursion detected in policy". Use uma função `SECURITY DEFINER` (`get_user_role`, `get_current_empresa_id`, `get_my_permissions`).
 - `get_user_role(uuid)` só devolve o papel de outro usuário para `super_admin`; para os demais retorna `NULL`.
+- **Tabelas globais** (`subscription_plans`, `subscribers`) não têm `empresa_id`: nenhuma policy pode liberar acesso a `admin` de empresa, senão ele atinge todas as empresas. Escrita em planos e leitura de todos os assinantes são só `super_admin`; cada usuário lê a própria assinatura.
 - `subscribers` não aceita escrita pelo client. Plano muda por RPC (`assign_eternal_plan`/`revoke_eternal_plan`) ou Edge Function com `service_role`.
 - Função `SECURITY DEFINER` nova: `REVOKE EXECUTE ... FROM PUBLIC, anon`, `GRANT` só a `authenticated`, e validar o papel dentro dela. Os padrões do schema `public` já revogam de `anon`.
 
